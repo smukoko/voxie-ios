@@ -1,0 +1,51 @@
+name: Voxie
+options:
+  bundleIdPrefix: be.voxie
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Voxie:
+    type: application
+    platform: iOS
+    sources: [Voxie]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: be.voxie.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Voxie
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIBackgroundModes: audio
+        TARGETED_DEVICE_FAMILY: "1"
+  VoxieTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [VoxieTests]
+    dependencies:
+      - target: Voxie
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+  VoxieUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [VoxieUITests]
+    dependencies:
+      - target: Voxie
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Voxie
+schemes:
+  Voxie:
+    build:
+      targets:
+        Voxie: all
+    test:
+      targets: [VoxieTests, VoxieUITests]

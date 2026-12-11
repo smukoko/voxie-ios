@@ -1,0 +1,36 @@
+import XCTest
+
+/// Walks the main screens in dark and light and keeps a screenshot of each.
+/// CI exports the attachments from the .xcresult so they can be checked from Linux.
+final class ScreenshotTests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = true
+    }
+
+    func testDarkScreens() { capture(appearance: "dark") }
+    func testLightScreens() { capture(appearance: "light") }
+
+    private func capture(appearance: String) {
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiAppearance", appearance]
+        app.launch()
+
+        snap(app, "\(appearance)-01-home")
+        for (index, tab) in ["Library", "Radar", "Search"].enumerated() {
+            let button = app.tabBars.buttons[tab].firstMatch
+            if button.waitForExistence(timeout: 5) {
+                button.tap()
+            } else {
+                XCTFail("Tab \(tab) not found")
+            }
+            snap(app, "\(appearance)-0\(index + 2)-\(tab.lowercased())")
+        }
+    }
+
+    private func snap(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
