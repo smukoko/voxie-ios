@@ -14,6 +14,8 @@ struct StagedCover: View {
     /// Share of the height the sharp cover takes.
     var coverHeight: CGFloat = 0.78
     var blurRadius: CGFloat = 30
+    /// Vertical centre of the sharp cover, as a share of the height.
+    var coverCenterY: CGFloat = 0.5
 
     var body: some View {
         GeometryReader { geo in
@@ -33,6 +35,7 @@ struct StagedCover: View {
                         .frame(height: geo.size.height * coverHeight)
                         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                         .shadow(color: .black.opacity(0.45), radius: 14, y: 8)
+                        .position(x: geo.size.width / 2, y: geo.size.height * coverCenterY)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)

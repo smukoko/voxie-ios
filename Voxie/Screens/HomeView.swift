@@ -52,7 +52,8 @@ private struct HomeHero: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            StagedCover(cover: current.book.cover, coverHeight: 0.5, blurRadius: 40)
+            // Cover sits in the upper part so it never runs under the title.
+            StagedCover(cover: current.book.cover, coverHeight: 0.4, blurRadius: 40, coverCenterY: 0.37)
                 .overlay(alignment: .bottom) {
                     LinearGradient(
                         colors: [.clear, .black.opacity(0.55), .black.opacity(0.85)],
