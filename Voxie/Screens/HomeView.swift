@@ -160,7 +160,11 @@ private struct HomeShelf: View {
         }
         // Over the hero the bar is clear with white text and status bar, as in the
         // Apple TV app; past it, the usual blurred bar in the phone's own appearance.
-        .toolbarBackground(pastHero ? .visible : .hidden, for: .navigationBar)
+        // iOS applies toolbarColorScheme (and so the status bar's light text) only
+        // while the bar's background is visible, so over the hero it is visible but clear.
+        .toolbarBackground(pastHero ? AnyShapeStyle(Material.bar) : AnyShapeStyle(Color.clear),
+                           for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(pastHero ? nil : .dark, for: .navigationBar)
         .toolbar {
             if isSample {

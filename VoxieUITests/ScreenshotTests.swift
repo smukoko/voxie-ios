@@ -25,6 +25,9 @@ final class ScreenshotTests: XCTestCase {
             connect.tap()
             snap(app, "\(appearance)-01c-sign-in")
             app.buttons["Cancel"].tap()
+            // Past the hero: the top bar should now be the blurred one.
+            app.swipeUp()
+            snap(app, "\(appearance)-01d-home-past-hero")
         } else {
             XCTFail("Connect button not found on the sample Home")
         }
