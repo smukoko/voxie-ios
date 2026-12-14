@@ -25,7 +25,9 @@ final class ScreenshotTests: XCTestCase {
             connect.tap()
             snap(app, "\(appearance)-01c-sign-in")
             app.buttons["Cancel"].tap()
-            // Past the hero: the top bar should now be the blurred one.
+            // Past the hero: a blurred strip should sit behind the clock.
+            // Wait for the sheet to finish closing, or the swipe is lost.
+            sleep(2)
             app.swipeUp()
             snap(app, "\(appearance)-01d-home-past-hero")
         } else {

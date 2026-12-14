@@ -31,6 +31,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             content
+                .toolbar(.hidden, for: .navigationBar)
                 .sheet(isPresented: $showSignIn) { SignInView().environment(library) }
         }
         .task {
@@ -107,14 +108,27 @@ private struct HomeShelf: View {
     var onRefresh: (() async -> Void)? = nil
     var onSignOut: (() -> Void)? = nil
 
-    /// Height of the hero; past it the top bar gets its blurred background.
+    /// Height of the hero.
     static let heroHeight: CGFloat = 600
     @State private var pastHero = false
 
     var body: some View {
+        ZStack(alignment: .top) {
+            shelf
+            // Past the hero the clock would sit bare over the shelves: a blurred
+            // strip behind the status bar, as under a navigation bar.
+            Color.clear
+                .frame(height: 0)
+                .background(.bar, ignoresSafeAreaEdges: .top)
+                .opacity(pastHero ? 1 : 0)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var shelf: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HomeHero(hero: hero)
+                HomeHero(hero: hero, isSample: isSample, onRefresh: onRefresh, onSignOut: onSignOut)
 
                 if let onConnect {
                     ConnectCard(action: onConnect)
@@ -153,39 +167,10 @@ private struct HomeShelf: View {
         .background(Color(.systemBackground))
         .refreshable { await onRefresh?() }
         .onScrollGeometryChange(for: Bool.self) { geometry in
-            // Switch once the hero's bottom passes under the top bar (~110 pt).
-            geometry.contentOffset.y > Self.heroHeight - 120
+            // Once the hero's bottom passes under the status bar (~60 pt).
+            geometry.contentOffset.y > Self.heroHeight - 60
         } action: { _, isPast in
             withAnimation(.easeInOut(duration: 0.2)) { pastHero = isPast }
-        }
-        // Over the hero the bar is clear with white text and status bar, as in the
-        // Apple TV app; past it, the usual blurred bar in the phone's own appearance.
-        // iOS applies toolbarColorScheme (and so the status bar's light text) only
-        // while the bar's background is visible, so over the hero it is visible but clear.
-        .toolbarBackground(pastHero ? AnyShapeStyle(Material.bar) : AnyShapeStyle(Color.clear),
-                           for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(pastHero ? nil : .dark, for: .navigationBar)
-        .toolbar {
-            if isSample {
-                ToolbarItem(placement: .topBarLeading) { SampleTag() }
-            }
-            if let onSignOut {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if let onRefresh {
-                            Button("Refresh", systemImage: "arrow.clockwise") { Task { await onRefresh() } }
-                        }
-                        Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                            onSignOut()
-                        }
-                    } label: {
-                        Image(systemName: "person.crop.circle")
-                    }
-                    .tint(.primary)
-                    .accessibilityLabel("Account")
-                }
-            }
         }
     }
 }
@@ -213,6 +198,9 @@ private struct ConnectCard: View {
 
 private struct HomeHero: View {
     let hero: HeroModel
+    let isSample: Bool
+    var onRefresh: (() async -> Void)?
+    var onSignOut: (() -> Void)?
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -279,6 +267,31 @@ private struct HomeHero: View {
             .padding(.bottom, 16)
         }
         .frame(height: HomeShelf.heroHeight)
+        .overlay(alignment: .top) {
+            HStack {
+                if isSample { SampleTag() }
+                Spacer()
+                if let onSignOut {
+                    Menu {
+                        if let onRefresh {
+                            Button("Refresh", systemImage: "arrow.clockwise") { Task { await onRefresh() } }
+                        }
+                        Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                            onSignOut()
+                        }
+                    } label: {
+                        Image(systemName: "person.crop.circle")
+                            .font(.title2)
+                            .foregroundStyle(.white)
+                            .padding(6)
+                            .background(.ultraThinMaterial, in: Circle())
+                    }
+                    .accessibilityLabel("Account")
+                }
+            }
+            .padding(.top, 62)
+            .padding(.horizontal, 20)
+        }
         .environment(\.colorScheme, .dark)
     }
 }
