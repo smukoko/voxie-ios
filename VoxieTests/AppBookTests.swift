@@ -62,7 +62,9 @@ final class AppBookTests: XCTestCase {
         let audio = try books()[1]   // read on the Kobo 2026-12-10 08:05 UTC
         let sameDay = ISO8601DateFormatter().date(from: "2026-12-10T20:00:00Z")!
         let later = ISO8601DateFormatter().date(from: "2026-12-14T09:00:00Z")!
-        XCTAssertEqual(audio.syncNote(now: sameDay, calendar: calendar, locale: locale), "Read on Kobo at 08:05")
+        // The locale decides the hour's leading zero (en_GB gives "8:05" on iOS 18.5).
+        let today = try XCTUnwrap(audio.syncNote(now: sameDay, calendar: calendar, locale: locale))
+        XCTAssertNotNil(today.range(of: #"^Read on Kobo at 0?8:05$"#, options: .regularExpression), today)
         let note = try XCTUnwrap(audio.syncNote(now: later, calendar: calendar, locale: locale))
         XCTAssertTrue(note.hasPrefix("Read on Kobo on 10"), note)
         XCTAssertNil(try books()[2].syncNote(now: later, calendar: calendar, locale: locale))
