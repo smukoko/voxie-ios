@@ -12,7 +12,8 @@ concurrency:
 
 jobs:
   build-test-screenshots:
-    runs-on: macos-latest
+    # Intel runner: macOS arm64 runners were short of capacity (Dec 2026).
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4

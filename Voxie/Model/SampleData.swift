@@ -1,0 +1,60 @@
+import Foundation
+
+/// Sample content shown until the app talks to the Voxie server.
+/// Titles and covers are real books (covers from Open Library); progress,
+/// times and pages are made up and the screens label them as sample.
+struct BookRef: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let author: String
+    /// File name of the cover in the app bundle, without extension.
+    let cover: String
+}
+
+struct CurrentBook {
+    let book: BookRef
+    let chapter: String
+    let timeLeft: String
+    let page: Int
+    let koboNote: String
+}
+
+struct UpNextItem: Identifiable {
+    enum State {
+        case listening(progress: Double)
+        case narrating(progress: Double)
+        case ready
+    }
+
+    let book: BookRef
+    let detail: String
+    let state: State
+
+    var id: String { book.id }
+}
+
+enum Sample {
+    static let walden = BookRef(id: "walden", title: "Walden", author: "Henry David Thoreau", cover: "walden")
+    static let worst = BookRef(id: "worst", title: "The Worst Journey in the World", author: "Apsley Cherry-Garrard", cover: "worst")
+    static let pyramid = BookRef(id: "pyramid", title: "Inverting the Pyramid", author: "Jonathan Wilson", cover: "pyramid")
+    static let pep = BookRef(id: "pep", title: "Pep Confidential", author: "Martí Perarnau", cover: "pep")
+    static let vales = BookRef(id: "vales", title: "Fútbol: del análisis del juego", author: "Á. Vales Vázquez", cover: "vales")
+    static let carling = BookRef(id: "carling", title: "Handbook of Soccer Match Analysis", author: "Carling, Williams, Reilly", cover: "carling")
+    static let memmert = BookRef(id: "memmert", title: "Data Analytics in Football", author: "Memmert and Raabe", cover: "memmert")
+
+    static let current = CurrentBook(
+        book: walden,
+        chapter: "Sounds",
+        timeLeft: "28 min left",
+        page: 112,
+        koboNote: "Read on Kobo at 8:05 · same word here"
+    )
+
+    static let upNext: [UpNextItem] = [
+        UpNextItem(book: walden, detail: "Sounds · 28 min left", state: .listening(progress: 0.34)),
+        UpNextItem(book: worst, detail: "Narrating · ready about 21:40", state: .narrating(progress: 0.62)),
+        UpNextItem(book: pyramid, detail: "Ready · 15 h 10", state: .ready),
+    ]
+
+    static let radar: [BookRef] = [vales, pep, carling, memmert]
+}

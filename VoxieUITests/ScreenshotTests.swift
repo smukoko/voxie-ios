@@ -16,6 +16,8 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
 
         snap(app, "\(appearance)-01-home")
+        app.swipeUp()
+        snap(app, "\(appearance)-01b-home-scrolled")
         for (index, tab) in ["Library", "Radar", "Search"].enumerated() {
             let button = app.tabBars.buttons[tab].firstMatch
             if button.waitForExistence(timeout: 5) {
