@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Sample content shown until the app talks to the Voxie server.
 /// Titles and covers are real books (covers from Open Library); progress,
@@ -57,4 +58,35 @@ enum Sample {
     ]
 
     static let radar: [BookRef] = [vales, pep, carling, memmert]
+}
+
+/// The sample content in the shapes the Home screen draws.
+extension Sample {
+    static var hero: HeroModel {
+        HeroModel(title: current.book.title,
+                  subtitle: "\(current.book.author) · \(current.chapter) · \(current.timeLeft)",
+                  image: Covers.image(current.book.cover),
+                  canListen: true,
+                  readLabel: "Read p. \(current.page)",
+                  note: current.koboNote)
+    }
+
+    static var cards: [ShelfCard] {
+        upNext.map { item in
+            var progress: Double?
+            var narrating: Double?
+            switch item.state {
+            case .listening(let share): progress = share
+            case .narrating(let share): narrating = share
+            case .ready: break
+            }
+            return ShelfCard(id: item.id, title: item.book.title, detail: item.detail,
+                             image: Covers.image(item.book.cover), progress: progress,
+                             narrating: narrating != nil, narratingShare: narrating)
+        }
+    }
+
+    static var radarPosters: [(label: String, image: UIImage?)] {
+        radar.map { (label: "\($0.title), \($0.author)", image: Covers.image($0.cover)) }
+    }
 }

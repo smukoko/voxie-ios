@@ -14,6 +14,13 @@ targets:
     type: application
     platform: iOS
     sources: [Voxie]
+    info:
+      path: Voxie/Info.plist
+      properties:
+        # The gateway may be a plain http://<ip>:3000 (Voxie's default without a
+        # domain), as the Kobo reaches it. Personal app, never on the App Store.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: be.voxie.app

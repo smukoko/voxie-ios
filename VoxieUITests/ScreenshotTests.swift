@@ -18,6 +18,16 @@ final class ScreenshotTests: XCTestCase {
         snap(app, "\(appearance)-01-home")
         app.swipeUp()
         snap(app, "\(appearance)-01b-home-scrolled")
+
+        // Signed out: the sample page offers to connect to the server.
+        let connect = app.buttons["connect"]
+        if connect.waitForExistence(timeout: 5) {
+            connect.tap()
+            snap(app, "\(appearance)-01c-sign-in")
+            app.buttons["Cancel"].tap()
+        } else {
+            XCTFail("Connect button not found on the sample Home")
+        }
         for (index, tab) in ["Library", "Radar", "Search"].enumerated() {
             let button = app.tabBars.buttons[tab].firstMatch
             if button.waitForExistence(timeout: 5) {
