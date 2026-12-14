@@ -167,8 +167,9 @@ private struct HomeShelf: View {
         .background(Color(.systemBackground))
         .refreshable { await onRefresh?() }
         .onScrollGeometryChange(for: Bool.self) { geometry in
-            // Once the hero's bottom passes under the status bar (~60 pt).
-            geometry.contentOffset.y > Self.heroHeight - 60
+            // As soon as anything scrolls under the clock, as a navigation bar
+            // appears on scroll. A short page never reaches the hero's bottom.
+            geometry.contentOffset.y > 40
         } action: { _, isPast in
             withAnimation(.easeInOut(duration: 0.2)) { pastHero = isPast }
         }
