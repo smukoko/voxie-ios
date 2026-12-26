@@ -24,6 +24,13 @@ enum VoxieError: LocalizedError {
     }
 }
 
+/// GET /app/books/<id>/position.
+struct PlayPosition: Codable, Equatable {
+    let seconds: Double
+    /// "listening", "kobo", or nil before either.
+    let source: String?
+}
+
 struct VoxieClient {
     let account: VoxieAccount
     var session: URLSession = .shared
@@ -70,6 +77,29 @@ struct VoxieClient {
 
     func books() async throws -> [AppBook] {
         try JSONDecoder().decode(BookList.self, from: try await data("app/books")).books
+    }
+
+    /// Where to play the book from (the newer of the listening and the Kobo's page).
+    func position(of book: AppBook) async throws -> PlayPosition {
+        try JSONDecoder().decode(PlayPosition.self, from: try await data("app/books/\(book.libId)/position"))
+    }
+
+    /// The phone's listening: becomes the audio's place and the Kobo's.
+    func save(position seconds: Double, of book: AppBook) async throws {
+        var put = self.request("app/books/\(book.libId)/position")
+        put.httpMethod = "PUT"
+        put.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        put.httpBody = try JSONEncoder().encode(["seconds": seconds])
+        let (_, response) = try await session.data(for: put)
+        guard let http = response as? HTTPURLResponse else { throw VoxieError.server(0) }
+        if http.statusCode == 401 { throw VoxieError.badLogin }
+        guard (200..<300).contains(http.statusCode) else { throw VoxieError.server(http.statusCode) }
+    }
+
+    /// URL and login headers for one chapter file, for AVPlayer.
+    func stream(_ track: AppBook.Track) -> (url: URL, headers: [String: String]) {
+        let get = self.request(track.url)
+        return (get.url!, get.allHTTPHeaderFields ?? [:])
     }
 
     /// The book's cover, or nil when its EPUB has none.

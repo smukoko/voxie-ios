@@ -14,7 +14,9 @@ final class AppBookTests: XCTestCase {
        "duration": 200.0,
        "chapters": [{"title": "One", "start": 0.0, "end": 100.0}, {"title": "Two", "start": 100.0, "end": 200.0}],
        "progress": {"percentage": 0.42, "updated_at": "2026-12-10 08:05:00", "source": "kobo"},
-       "cover": "/app/books/LBR-A/cover"},
+       "cover": "/app/books/LBR-A/cover",
+       "tracks": [{"url": "/app/books/LBR-A/audio/1", "start": 0.0, "end": 100.0},
+                  {"url": "/app/books/LBR-A/audio/2", "start": 100.0, "end": 200.0}]},
       {"lib_id": "LBR-C", "title": null, "author": null, "audio_state": "pending",
        "duration": null, "chapters": [], "progress": null, "cover": "/app/books/LBR-C/cover"}
     ]}
@@ -45,6 +47,29 @@ final class AppBookTests: XCTestCase {
         XCTAssertTrue(list[1].hasAudio)
         XCTAssertFalse(list[0].hasAudio)
         XCTAssertFalse(list[2].hasAudio)
+    }
+
+    func testTracksMakeABookPlayable() throws {
+        let list = try books()
+        XCTAssertEqual(list[1].tracks?.map(\.url), ["/app/books/LBR-A/audio/1", "/app/books/LBR-A/audio/2"])
+        XCTAssertTrue(list[1].canPlay)
+        // A gateway from before the player routes sends no tracks.
+        XCTAssertNil(list[0].tracks)
+        XCTAssertFalse(list[0].canPlay)
+    }
+
+    func testHeardOnThePhone() throws {
+        let json = """
+        {"lib_id": "LBR-P", "title": "T", "author": null, "audio_state": "ready", "duration": 10,
+         "chapters": [], "progress": {"percentage": 0.5, "updated_at": "2026-12-10 08:05:00", "source": "phone"},
+         "cover": "/c"}
+        """
+        let book = try JSONDecoder().decode(AppBook.self, from: Data(json.utf8))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let later = ISO8601DateFormatter().date(from: "2026-12-14T09:00:00Z")!
+        let note = try XCTUnwrap(book.syncNote(now: later, calendar: calendar, locale: Locale(identifier: "en_GB")))
+        XCTAssertTrue(note.hasPrefix("Heard on iPhone on 10"), note)
     }
 
     func testLengths() {

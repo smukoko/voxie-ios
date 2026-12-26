@@ -26,6 +26,7 @@ struct ShelfCard: Identifiable {
 /// First screen: the book you're in (top-shelf hero), then Up Next, then On your radar.
 struct HomeView: View {
     @Environment(LibraryStore.self) private var library
+    @Environment(Player.self) private var player
     @State private var showSignIn = false
 
     var body: some View {
@@ -44,6 +45,7 @@ struct HomeView: View {
         case .signedOut:
             HomeShelf(hero: Sample.hero, upNext: Sample.cards, radar: Sample.radarPosters,
                       isSample: true, radarIsSample: true,
+                      onListen: { player.open(Sample.audioBook, cover: Sample.hero.image, account: nil) },
                       onConnect: { showSignIn = true })
         case .loading:
             ProgressView("Loading your books")
@@ -66,9 +68,17 @@ struct HomeView: View {
                       upNext: books.dropFirst().prefix(12).map(card(for:)),
                       radar: Sample.radarPosters,
                       isSample: false, radarIsSample: true,
+                      onListen: { listen(to: books[0]) },
+                      onCard: { id in
+                          if let book = books.first(where: { $0.libId == id }), book.canPlay { listen(to: book) }
+                      },
                       onRefresh: { await library.refresh() },
                       onSignOut: { library.signOut() })
         }
+    }
+
+    private func listen(to book: AppBook) {
+        player.open(book, cover: library.covers[book.libId], account: library.account)
     }
 
     private func hero(for book: AppBook) -> HeroModel {
@@ -80,7 +90,7 @@ struct HomeView: View {
         return HeroModel(title: book.displayTitle,
                          subtitle: subtitle.joined(separator: " · "),
                          image: library.covers[book.libId],
-                         canListen: book.hasAudio,
+                         canListen: book.canPlay,
                          readLabel: "Read",
                          note: book.syncNote())
     }
@@ -104,6 +114,8 @@ private struct HomeShelf: View {
     let radar: [(label: String, image: UIImage?)]
     let isSample: Bool
     let radarIsSample: Bool
+    var onListen: (() -> Void)? = nil
+    var onCard: ((String) -> Void)? = nil
     var onConnect: (() -> Void)? = nil
     var onRefresh: (() async -> Void)? = nil
     var onSignOut: (() -> Void)? = nil
@@ -128,7 +140,8 @@ private struct HomeShelf: View {
     private var shelf: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HomeHero(hero: hero, isSample: isSample, onRefresh: onRefresh, onSignOut: onSignOut)
+                HomeHero(hero: hero, isSample: isSample, onListen: onListen,
+                         onRefresh: onRefresh, onSignOut: onSignOut)
 
                 if let onConnect {
                     ConnectCard(action: onConnect)
@@ -142,7 +155,10 @@ private struct HomeShelf: View {
                         .padding(.bottom, 10)
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(alignment: .top, spacing: 14) {
-                            ForEach(upNext) { UpNextCard(card: $0) }
+                            ForEach(upNext) { card in
+                                Button { onCard?(card.id) } label: { UpNextCard(card: card) }
+                                    .buttonStyle(.plain)
+                            }
                         }
                         .padding(.horizontal, 20)
                     }
@@ -163,6 +179,8 @@ private struct HomeShelf: View {
                 .padding(.bottom, 32)
             }
         }
+        // Room for the mini player above the tab bar.
+        .contentMargins(.bottom, 64, for: .scrollContent)
         .ignoresSafeArea(edges: .top)
         .background(Color(.systemBackground))
         .refreshable { await onRefresh?() }
@@ -200,6 +218,7 @@ private struct ConnectCard: View {
 private struct HomeHero: View {
     let hero: HeroModel
     let isSample: Bool
+    var onListen: (() -> Void)?
     var onRefresh: (() async -> Void)?
     var onSignOut: (() -> Void)?
 
@@ -230,6 +249,7 @@ private struct HomeHero: View {
                 HStack(spacing: 10) {
                     if hero.canListen {
                         Button {
+                            onListen?()
                         } label: {
                             Label("Listen", systemImage: "play.fill")
                                 .font(.body.weight(.semibold))
@@ -238,6 +258,7 @@ private struct HomeHero: View {
                                 .background(.white, in: Capsule())
                                 .foregroundStyle(.black)
                         }
+                        .accessibilityIdentifier("listen")
                     }
                     Button {
                     } label: {
@@ -392,4 +413,5 @@ struct PlaceholderScreen: View {
 #Preview {
     HomeView()
         .environment(LibraryStore())
+        .environment(Player())
 }

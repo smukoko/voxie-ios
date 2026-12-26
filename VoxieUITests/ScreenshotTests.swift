@@ -16,6 +16,26 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
 
         snap(app, "\(appearance)-01-home")
+
+        // The hero's Listen opens the player (a sample book: nothing to play).
+        let listen = app.buttons["listen"]
+        if listen.waitForExistence(timeout: 5) {
+            listen.tap()
+            let close = app.buttons["player-close"]
+            if close.waitForExistence(timeout: 5) {
+                XCTAssertTrue(app.staticTexts["player-message"].exists, "The sample player says why nothing plays")
+                snap(app, "\(appearance)-01e-player")
+                close.tap()
+                sleep(1)
+                XCTAssertTrue(app.descendants(matching: .any)["mini-player"].firstMatch.waitForExistence(timeout: 5),
+                              "Mini player above the tabs")
+                snap(app, "\(appearance)-01f-mini-player")
+            } else {
+                XCTFail("Player did not open")
+            }
+        } else {
+            XCTFail("Listen button not found on the sample Home")
+        }
         app.swipeUp()
         snap(app, "\(appearance)-01b-home-scrolled")
 

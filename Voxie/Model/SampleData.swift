@@ -71,6 +71,14 @@ extension Sample {
                   note: current.koboNote)
     }
 
+    /// The hero's book for the player: no tracks, so the player says there is nothing to play.
+    static var audioBook: AppBook {
+        AppBook(libId: "sample-\(current.book.id)", title: current.book.title, author: current.book.author,
+                audioState: "ready", duration: 4 * 3600,
+                chapters: [AppBook.Chapter(title: current.chapter, start: 0, end: 4 * 3600)],
+                progress: nil, cover: "", tracks: nil)
+    }
+
     static var cards: [ShelfCard] {
         upNext.map { item in
             var progress: Double?

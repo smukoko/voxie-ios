@@ -10,12 +10,19 @@ struct AppBook: Codable, Identifiable, Hashable {
         let end: Double
     }
 
+    /// One chapter file the phone can play: its URL on the gateway and its place in the book.
+    struct Track: Codable, Hashable {
+        let url: String
+        let start: Double
+        let end: Double
+    }
+
     struct Progress: Codable, Hashable {
         /// Share of the book read, 0...1.
         let percentage: Double?
         /// "yyyy-MM-dd HH:mm:ss", UTC.
         let updatedAt: String?
-        /// Where the place was last set: "kobo", "abs", ...
+        /// Where the place was last set: "kobo", "abs", "phone".
         let source: String?
 
         enum CodingKeys: String, CodingKey {
@@ -36,6 +43,8 @@ struct AppBook: Codable, Identifiable, Hashable {
     let progress: Progress?
     /// Path of the cover on the gateway, e.g. "/app/books/LBR-.../cover".
     let cover: String
+    /// Chapter files to play; nil from a gateway older than the player routes.
+    let tracks: [Track]?
 
     var id: String { libId }
 
@@ -43,7 +52,7 @@ struct AppBook: Codable, Identifiable, Hashable {
         case libId = "lib_id"
         case title, author
         case audioState = "audio_state"
-        case duration, chapters, progress, cover
+        case duration, chapters, progress, cover, tracks
     }
 }
 
@@ -55,6 +64,9 @@ extension AppBook {
     var displayTitle: String { title?.isEmpty == false ? title! : "Untitled" }
 
     var hasAudio: Bool { audioState == "ready" && (duration ?? 0) > 0 }
+
+    /// The phone can play it: narrated, and the gateway offers its files.
+    var canPlay: Bool { hasAudio && !(tracks ?? []).isEmpty }
 
     /// Whole percent read, or nil before the book was opened.
     var percentRead: Int? {
@@ -92,6 +104,7 @@ extension AppBook {
         switch progress?.source {
         case "kobo": device = "Kobo"
         case "abs": device = "Audiobookshelf"
+        case "phone": device = "iPhone"
         default: return nil
         }
         let verb = device == "Kobo" ? "Read" : "Heard"
