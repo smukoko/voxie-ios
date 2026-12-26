@@ -27,6 +27,9 @@ targets:
         # domain), as the Kobo reaches it. Personal app, never on the App Store.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        # Keeps the book playing with the screen locked. Must be here: Xcode ignores
+        # INFOPLIST_KEY_UIBackgroundModes when it generates the plist.
+        UIBackgroundModes: [audio]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: be.voxie.app
@@ -35,7 +38,6 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Voxie
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_UIBackgroundModes: audio
         TARGETED_DEVICE_FAMILY: "1"
   VoxieTests:
     type: bundle.unit-test
