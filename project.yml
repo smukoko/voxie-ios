@@ -9,6 +9,8 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1"
     CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: MUQSWGT8SZ
+    CODE_SIGN_STYLE: Automatic
 targets:
   Voxie:
     type: application
@@ -17,6 +19,10 @@ targets:
     info:
       path: Voxie/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Only Apple's own HTTPS and hashing: no export paperwork per TestFlight build.
+        ITSAppUsesNonExemptEncryption: false
         # The gateway may be a plain http://<ip>:3000 (Voxie's default without a
         # domain), as the Kobo reaches it. Personal app, never on the App Store.
         NSAppTransportSecurity:
