@@ -24,7 +24,13 @@ final class ScreenshotTests: XCTestCase {
             let close = app.buttons["player-close"]
             if close.waitForExistence(timeout: 5) {
                 XCTAssertTrue(app.staticTexts["player-message"].exists, "The sample player says why nothing plays")
+                XCTAssertTrue(app.descendants(matching: .any)["transcript"].firstMatch.waitForExistence(timeout: 5),
+                              "The sample book's text")
                 snap(app, "\(appearance)-01e-player")
+                app.buttons["transcript-toggle"].tap()
+                sleep(1)
+                snap(app, "\(appearance)-01g-player-cover")
+                app.buttons["transcript-toggle"].tap()
                 close.tap()
                 sleep(1)
                 XCTAssertTrue(app.descendants(matching: .any)["mini-player"].firstMatch.waitForExistence(timeout: 5),

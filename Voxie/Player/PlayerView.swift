@@ -1,21 +1,27 @@
 import SwiftUI
 
 /// The full player: the cover over its own blurred colours, the chapter's
-/// scrubber, and the controls. The transcript will take the cover's place.
+/// scrubber, and the controls. The transcript takes the cover's place when it is on.
 struct PlayerView: View {
     @Environment(Player.self) private var player
     @Environment(\.dismiss) private var dismiss
     @State private var showChapters = false
+    @AppStorage("player.transcript") private var showTranscript = true
 
     var body: some View {
         ZStack {
             PlayerBackdrop(image: player.cover)
             VStack(spacing: 0) {
                 topBar
-                Spacer(minLength: 12)
-                cover
-                Spacer(minLength: 20)
-                titles
+                if showTranscript {
+                    compactTitles
+                    TranscriptView()
+                } else {
+                    Spacer(minLength: 12)
+                    cover
+                    Spacer(minLength: 20)
+                    titles
+                }
                 if let message = player.message {
                     Text(message)
                         .font(.footnote)
@@ -89,6 +95,34 @@ struct PlayerView: View {
         .accessibilityHidden(true)
     }
 
+    /// The cover and titles in one row, above the transcript.
+    private var compactTitles: some View {
+        HStack(spacing: 12) {
+            Group {
+                if let image = player.cover {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Color(white: 0.3)
+                }
+            }
+            .frame(width: 40, height: 56)
+            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(player.book?.displayTitle ?? "")
+                    .font(.headline)
+                    .lineLimit(1)
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 4)
+        .padding(.bottom, 6)
+    }
+
     private var titles: some View {
         VStack(spacing: 4) {
             Text(player.book?.displayTitle ?? "")
@@ -146,9 +180,24 @@ struct PlayerView: View {
 
     private var bottomRow: some View {
         HStack {
-            SpeedMenu()
+            Group {
+                SpeedMenu()
+                Spacer()
+                SleepMenu()
+            }
+            .disabled(!player.canPlay)
+            .opacity(player.canPlay ? 1 : 0.4)
             Spacer()
-            SleepMenu()
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) { showTranscript.toggle() }
+            } label: {
+                Image(systemName: showTranscript ? "quote.bubble.fill" : "quote.bubble")
+                    .font(.title3)
+                    .frame(width: 60, height: 36)
+            }
+            .accessibilityLabel("Transcript")
+            .accessibilityValue(showTranscript ? "On" : "Off")
+            .accessibilityIdentifier("transcript-toggle")
             Spacer()
             Button {
                 showChapters = true
@@ -158,12 +207,11 @@ struct PlayerView: View {
                     .frame(width: 60, height: 36)
             }
             .accessibilityLabel("Chapters")
-            .disabled(player.chapters.isEmpty)
+            .disabled(player.chapters.isEmpty || !player.canPlay)
+            .opacity(player.canPlay ? 1 : 0.4)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.white.opacity(0.85))
-        .disabled(!player.canPlay)
-        .opacity(player.canPlay ? 1 : 0.4)
     }
 }
 

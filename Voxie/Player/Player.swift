@@ -48,6 +48,15 @@ final class Player {
     var chapterIndex: Int? { timeline.chapterIndex(at: time) }
     var chapter: AppBook.Chapter? { timeline.chapter(at: time) }
     var canPlay: Bool { client != nil && !timeline.tracks.isEmpty }
+    /// The book's text with the narrator's times.
+    let transcript = TranscriptStore()
+    /// Seconds into the book right now; `time` moves only twice a second.
+    var preciseTime: Double {
+        guard let item = player.currentItem, pendingOffset == nil, !seeking,
+              let index = itemIndex[ObjectIdentifier(item)], timeline.tracks.indices.contains(index) else { return time }
+        let offset = item.currentTime().seconds
+        return offset.isFinite ? timeline.tracks[index].start + offset : time
+    }
 
     @ObservationIgnored private let player = AVQueuePlayer()
     @ObservationIgnored private var timeline = Timeline(tracks: [], chapters: [])
@@ -99,9 +108,13 @@ final class Player {
         lastSaved = -1
         lastChapterIndex = nil
         sleepTimer = .off
+        transcript.show(nil)
         guard let account else {
             client = nil
             message = "This is a sample book, so there is no audio to play."
+            // Its text shows what the transcript looks like, part way into a sentence.
+            transcript.show(Sample.transcript)
+            time = Sample.transcriptTime
             updateNowPlaying()
             return
         }
@@ -135,6 +148,12 @@ final class Player {
             if isPlaying { play() }
         }
         updateNowPlaying()
+    }
+
+    /// Fetch the open book's text, when the transcript is on screen.
+    func loadTranscript() {
+        guard let client, let book, canPlay else { return }
+        transcript.load(book, client: client)
     }
 
     // MARK: - Controls

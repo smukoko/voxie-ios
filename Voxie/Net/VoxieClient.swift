@@ -102,6 +102,13 @@ struct VoxieClient {
         return (get.url!, get.allHTTPHeaderFields ?? [:])
     }
 
+    /// Everything the transcript is made of: the book's KEPUB and the narrator's times.
+    func transcriptParts(of book: AppBook) async throws -> (epub: Data, timings: Data) {
+        async let epub = data("app/books/\(book.libId)/epub")
+        async let timings = data("app/books/\(book.libId)/timings")
+        return try await (epub, timings)
+    }
+
     /// The book's cover, or nil when its EPUB has none.
     func cover(of book: AppBook) async -> UIImage? {
         guard let data = try? await data(book.cover) else { return nil }

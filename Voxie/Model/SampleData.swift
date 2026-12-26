@@ -79,6 +79,28 @@ extension Sample {
                 progress: nil, cover: "", tracks: nil)
     }
 
+    /// The opening of Walden's "Sounds" (public domain), at an even reading pace.
+    static var transcript: Transcript {
+        let paragraph = """
+            But while we are confined to books, though the most select and classic, and read only particular \
+            written languages, which are themselves but dialects and provincial, we are in danger of forgetting \
+            the language which all things and events speak without metaphor, which alone is copious and standard. \
+            Much is published, but little printed. The rays which stream through the shutter will be no longer \
+            remembered when the shutter is wholly removed. No method nor discipline can supersede the necessity \
+            of being forever on the alert.
+            """
+        let words = Transcript.words(of: paragraph).enumerated().map {
+            Transcript.Word(text: $1, start: Double($0) * 0.4)
+        }
+        let lines = Transcript.breaks(words.map(\.text)).enumerated().map { n, range in
+            Transcript.Line(id: n, words: Array(words[range]), end: Double(range.upperBound) * 0.4,
+                            isHeading: false, opensParagraph: n == 0)
+        }
+        return Transcript(lines: lines)
+    }
+
+    static let transcriptTime = 5.0
+
     static var cards: [ShelfCard] {
         upNext.map { item in
             var progress: Double?
