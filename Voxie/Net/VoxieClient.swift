@@ -33,11 +33,14 @@ struct VoxieClient {
     }
 
     /// "voxie.example.com" -> https://voxie.example.com; keeps an explicit http:// or port.
+    /// A bare IP address ("49.13.0.1:3000") gets http://: a gateway without a domain has no
+    /// certificate, and https:// there only times out.
     static func serverURL(from text: String) -> URL? {
         var trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         while trimmed.hasSuffix("/") { trimmed.removeLast() }
         guard !trimmed.isEmpty, !trimmed.contains(" ") else { return nil }
-        let withScheme = trimmed.contains("://") ? trimmed : "https://\(trimmed)"
+        let isIPv4 = trimmed.range(of: #"^\d{1,3}(\.\d{1,3}){3}(:\d+)?(/|$)"#, options: .regularExpression) != nil
+        let withScheme = trimmed.contains("://") ? trimmed : "\(isIPv4 ? "http" : "https")://\(trimmed)"
         guard let url = URL(string: withScheme), let scheme = url.scheme?.lowercased(),
               scheme == "https" || scheme == "http", url.host?.isEmpty == false else { return nil }
         return url

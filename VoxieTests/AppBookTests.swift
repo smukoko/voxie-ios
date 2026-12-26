@@ -78,6 +78,8 @@ final class AppBookTests: XCTestCase {
     func testServerAddresses() {
         XCTAssertEqual(VoxieClient.serverURL(from: "voxie.example.com")?.absoluteString, "https://voxie.example.com")
         XCTAssertEqual(VoxieClient.serverURL(from: " http://1.2.3.4:3000/ ")?.absoluteString, "http://1.2.3.4:3000")
+        XCTAssertEqual(VoxieClient.serverURL(from: "1.2.3.4:3000")?.absoluteString, "http://1.2.3.4:3000")
+        XCTAssertEqual(VoxieClient.serverURL(from: "1.2.3.4.example.com")?.absoluteString, "https://1.2.3.4.example.com")
         XCTAssertNil(VoxieClient.serverURL(from: ""))
         XCTAssertNil(VoxieClient.serverURL(from: "ftp://x"))
         XCTAssertNil(VoxieClient.serverURL(from: "not an address"))
